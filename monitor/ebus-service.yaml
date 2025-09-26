@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebus-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ebus-service
+  template:
+    metadata:
+      labels:
+        app: ebus-service
+      annotations:
+        # 重要：啟用 auto-instrumentation
+        instrumentation.opentelemetry.io/inject-java: 'true'
+    spec:
+      containers:
+        - name: ebus-service
+          image: devebusacr.azurecr.io/cgm-svc-backend:2.0.7
+          # imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: OTEL_SERVICE_NAME
+              value: 'ebus-service'
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: 'service.name=ebus-service,service.version=2.0.7'
+      imagePullSecrets:
+        - name: acr-secret
